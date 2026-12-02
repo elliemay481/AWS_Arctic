@@ -95,6 +95,20 @@ def plot_pair(row, idx):
         aws_val = fwp.values
         aws_time = ds_aws["scan"].broadcast_like(ds_aws["latitude"]).values
 
+    print(ds["cldtype"].attrs)
+    print(ds["ann_phase"].attrs)
+
+    ct = ds["cldtype"].isel(views=0).values
+    liq = (ds["phase"].values == 1) & (ds["illum"].values == 1)
+    
+    names = ["clear", "N/A", "fog", "water", "supercooled", "mixed", "opaque_ice",
+             "cirrus", "overlap", "prob_opaque_ice", "N/A", "dust_clear", "dust_switched"]
+    print("liquid pixels by cloud type:")
+    for v, name in enumerate(names):
+        n = int((liq & (ct == v)).sum())
+        if n:
+            print(f"  {v:2d} {name:16s} {n:8d}  ({100 * n / liq.sum():.1f}%)")
+
     # ---- AWS footprints observed within +/- MAX_DT of the SLSTR granule ----
     t0 = np.datetime64(pd.Timestamp(row["cloud_start"]))
     t1 = np.datetime64(pd.Timestamp(row["cloud_end"]))
@@ -138,7 +152,7 @@ def plot_pair(row, idx):
     style_map(ax)
     # scatter instead of pcolormesh: the AWS lat/lon contain NaNs, which
     # pcolormesh cannot handle (scatter just skips those points)
-    ax.scatter(aws_lon.ravel(), aws_lat.ravel(), c=for_log(aws_val.ravel()), s=20, ec="none",
+    ax.scatter(aws_lon.ravel(), aws_lat.ravel(), c=for_log(aws_val.ravel()), s=15, ec="none",
                norm=fwp_norm, cmap=ice_cmap, transform=geo, zorder=2)
     ax.set_title(f"AWS frozen water path\n{time_aws}")
 
@@ -154,7 +168,7 @@ def plot_pair(row, idx):
     style_map(ax)
     ax.set_extent(extent_shared, crs=geo)
     ok = np.isfinite(aws_shared)
-    ax.scatter(aws_lon[ok], aws_lat[ok], c=for_log(aws_shared[ok]), s=60, ec="none",
+    ax.scatter(aws_lon[ok], aws_lat[ok], c=for_log(aws_shared[ok]), s=15, ec="none",
                norm=fwp_norm, cmap=ice_cmap, transform=geo, zorder=2)
     # time span of the AWS footprints shown in this panel
     span_lo = np.datetime_as_string(aws_time[aws_sel].min(), unit="m").replace("T", " ")
@@ -168,6 +182,18 @@ def plot_pair(row, idx):
                 bbox_inches="tight", pad_inches=0.1)
     # close each figure, otherwise memory fills up over many plots
     plt.close(fig)
+
+    phase = ds["phase"].values
+    cm = ds["cldmask"].isel(views=0).values
+    illum = ds["illum"].values
+    black = (illum == 1) & (iwp.values < 0.01)
+    
+    print("black pixels:", int(black.sum()))
+    for p in [0, 1, 2] + list(range(3, 11)):
+        n = int((black & (phase == p)).sum())
+        if n:
+            print(f"  phase {p:2d}: {n:7d}   of which cloudy: {int((black & (phase == p) & (cm == 1)).sum())}")
+            
     return True
 
 
