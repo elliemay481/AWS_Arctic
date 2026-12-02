@@ -5,3 +5,8 @@ __pycache__/
 */.ipynb_checkpoints/*
 
 figures/swath_examples/*
+figures/cci_comparison/
+figures/cci_comparison_phase/
+figures/cci_comparison_fwp_lwp/
+figures/earthcare_collocation_examples/
+figures/earthcare_collocation_examples_old/

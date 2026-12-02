@@ -41,7 +41,8 @@ MIN_SHARED_CELLS = 1    # minimum number of shared grid cells to keep a pair
 
 # Set to a single date to only check that SLSTR day-folder,
 # or to None to check all dates covered by the AWS files.
-ONLY_DATE = date(2026, 4, 25)
+#ONLY_DATE = date(2026, 4, 25)
+ONLY_DATE = None
 
 # Julian Day 2451545.0 is 2000-01-01 12:00 UTC
 JD_J2000 = 2451545.0
