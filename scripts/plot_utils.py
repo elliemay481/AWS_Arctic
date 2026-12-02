@@ -232,13 +232,13 @@ def plot_true_vs_retrieval(
         c_84, _, _ = stats.binned_statistic(
             y_true, y_pred_mean, statistic=lambda x: np.nanquantile(x, 0.84), bins=bins
         )
-        ax.plot(bins_centre, c_16, color=color, lw=3, ls="--", alpha=1.0)
-        ax.plot(bins_centre, c_84, color=color, lw=3, ls="--", alpha=1.0)
+        ax.plot(bins_centre, c_16, color=color, lw=2, ls="--", alpha=1.0)
+        ax.plot(bins_centre, c_84, color=color, lw=2, ls="--", alpha=1.0)
 
-    ax.plot(bins, bins, lw=4, color="lightgrey")
+    ax.plot(bins, bins, lw=2, color="lightgrey")
 
-    (im,) = ax.plot(bins_centre, median, color=color, ls="-", lw=3, label=label)
-    ax.plot(bins_centre, mean, color=color, ls=":", lw=3)
+    (im,) = ax.plot(bins_centre, median, color=color, ls=":", lw=2, label=label)
+    ax.plot(bins_centre, mean, color=color, ls="-", lw=2)
 
     #if variable != "zm" and variable != "dm":
     #    ax.legend(loc="upper left")
